@@ -6,10 +6,10 @@ require('dotenv').config();
 
 const app = express();
 
-// Connect to database for Vercel serverless functions
+// Connect to database
 connectDB().catch(err => {
   console.error('Database connection failed:', err);
-  // Continue without database for demo purposes
+  // Continue without database
 });
 
 // Middleware
@@ -20,23 +20,16 @@ const allowedOrigins = [
   'https://studyzone-qaio30kzc-parasuramgoud30-1909s-projects.vercel.app'
 ];
 
-// Add environment variable origin if set
 if (process.env.FRONTEND_URL) {
   allowedOrigins.push(process.env.FRONTEND_URL);
 }
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-
-    if (allowedOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      console.log('CORS blocked origin:', origin);
-      console.log('Allowed origins:', allowedOrigins);
-      callback(new Error('Not allowed by CORS'));
-    }
+    if (allowedOrigins.indexOf(origin) !== -1) return callback(null, true);
+    console.log('CORS blocked origin:', origin);
+    callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
@@ -50,52 +43,26 @@ app.use(cors({
     'Access-Control-Request-Headers'
   ],
   exposedHeaders: ['Access-Control-Allow-Origin'],
-  optionsSuccessStatus: 200 // Some legacy browsers choke on 204
+  optionsSuccessStatus: 200
 }));
 
-// Handle preflight requests explicitly for all routes
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin) || !origin) {
-    res.header('Access-Control-Allow-Origin', origin || '*');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers');
-    res.header('Access-Control-Allow-Credentials', 'true');
-  }
-
-  if (req.method === 'OPTIONS') {
-    res.sendStatus(200);
-  } else {
-    next();
-  }
-});
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Routes
 console.log('Setting up routes...');
 
-// Test route - place BEFORE other routes to ensure it takes precedence
+// Test route
 app.post('/api/test-assignments', (req, res) => {
-  console.log('TEST ROUTE HIT - Direct assignment route:', req.body);
-  res.json({
-    success: true,
-    message: 'Test assignment route working',
-    data: req.body,
-    timestamp: new Date().toISOString()
-  });
+  console.log('TEST ROUTE HIT:', req.body);
+  res.json({ success: true, data: req.body, timestamp: new Date().toISOString() });
 });
 
-// Debug route to check if auth routes are working
+// Debug auth
 app.get('/api/debug-auth', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Auth routes are accessible',
-    timestamp: new Date().toISOString()
-  });
+  res.json({ success: true, message: 'Auth routes are accessible', timestamp: new Date().toISOString() });
 });
 
-// Original routes
+// API routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/courses', require('./routes/courses'));
 app.use('/api/assignments', require('./routes/assignments'));
@@ -104,121 +71,53 @@ app.use('/api/grades', require('./routes/grades'));
 app.use('/api/discussions', require('./routes/discussions'));
 app.use('/api/materials', require('./routes/materials'));
 app.use('/api/notifications', require('./routes/notifications'));
+
 console.log('Routes setup complete');
 
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Serve specific HTML pages BEFORE static files to ensure they take precedence
-app.get('/create-course.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/create-course.html'));
-});
-
-app.get('/create-assignment.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/create-assignment.html'));
-});
-
-app.get('/upload-material.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/upload-material.html'));
-});
-
-app.get('/create-discussion.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/create-discussion.html'));
-});
-
-app.get('/notifications.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/notifications.html'));
-});
-
-app.get('/grade-submission.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/grade-submission.html'));
-});
-
-app.get('/view-submissions.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/view-submissions.html'));
-});
-
-app.get('/profile.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/profile.html'));
-});
-
-app.get('/features.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/features.html'));
-});
-
-app.get('/about.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/about.html'));
-});
-
-app.get('/contact.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/contact.html'));
-});
-
-// Serve static files from frontend directory (AFTER specific routes)
+// Serve static frontend files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// Serve index.html for root route and any unmatched routes (SPA fallback)
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/index.html'));
+// Serve specific HTML pages
+const htmlPages = [
+  'create-course.html',
+  'create-assignment.html',
+  'upload-material.html',
+  'create-discussion.html',
+  'notifications.html',
+  'grade-submission.html',
+  'view-submissions.html',
+  'profile.html',
+  'features.html',
+  'about.html',
+  'contact.html'
+];
+
+htmlPages.forEach(page => {
+  app.get(`/${page}`, (req, res) => {
+    res.sendFile(path.join(__dirname, `../frontend/${page}`));
+  });
 });
 
-// Health check route
+// Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running' });
 });
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error('Error:', err.message);
-  console.error('Stack:', err.stack);
-
-  // Handle specific error types
-  if (err.name === 'ValidationError') {
-    return res.status(400).json({
-      success: false,
-      message: 'Validation Error',
-      errors: Object.values(err.errors).map(e => e.message)
-    });
-  }
-
-  if (err.name === 'CastError') {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid ID format'
-    });
-  }
-
-  if (err.code === 11000) {
-    return res.status(400).json({
-      success: false,
-      message: 'Duplicate field value'
-    });
-  }
-
-  res.status(500).json({
-    success: false,
-    message: 'Something went wrong!'
-  });
-});
-
-// 404 handler
-app.use((req, res) => {
-  console.log(`404 - Route not found: ${req.method} ${req.path}`);
-
-  // For API routes, return JSON
-  if (req.path.startsWith('/api/')) {
-    return res.status(404).json({
-      success: false,
-      message: 'API endpoint not found',
-      path: req.path,
-      method: req.method
-    });
-  }
-
-  // For frontend routes, serve index.html (SPA fallback)
+// SPA fallback for root / and unmatched frontend routes
+app.get(/.*/, (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
+// Error handling
+app.use((err, req, res, next) => {
+  console.error('Error:', err.message);
+  res.status(500).json({ success: false, message: 'Something went wrong!' });
+});
+
 const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 
 module.exports = app;
