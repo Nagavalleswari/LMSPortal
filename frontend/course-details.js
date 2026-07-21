@@ -1,6 +1,6 @@
 // Course Details JavaScript
 const API_BASE_URL = window.location.hostname === "localhost"
-  ? "http://localhost:5000/api"
+  ? "http://https://studyzone-backend.onrender.com/api"
   : `${window.location.origin}/api`;
 
 // DOM elements

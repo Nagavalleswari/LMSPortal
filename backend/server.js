@@ -15,7 +15,7 @@ connectDB().catch(err => {
 // Middleware
 const allowedOrigins = [
   'http://localhost:3000',
-  'http://localhost:5000',
+  'http://https://studyzone-backend.onrender.com',
   'http://localhost:5173',
   'https://studyzone-qaio30kzc-parasuramgoud30-1909s-projects.vercel.app'
 ];

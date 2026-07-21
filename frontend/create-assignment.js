@@ -1,5 +1,5 @@
 // Create Assignment Page JavaScript
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://https://studyzone-backend.onrender.com/api';
 
 // DOM Elements
 const assignmentForm = document.getElementById('assignmentForm');
@@ -185,7 +185,7 @@ const handleAssignmentCreation = async (e) => {
 
         // Try test route first to isolate the issue
         console.log('Trying test route first...');
-        const testResult = await fetch('http://localhost:5000/api/test-assignments', {
+        const testResult = await fetch('http://https://studyzone-backend.onrender.com/api/test-assignments', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

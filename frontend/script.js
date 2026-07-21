@@ -1,6 +1,6 @@
 // API base URL - automatically switches between local and production
 const API_BASE_URL = window.location.hostname === "localhost"
-  ? "http://localhost:5000/api"
+  ? "http://https://studyzone-backend.onrender.com/api"
   : `${window.location.origin}/api`;
 
 // Course-related DOM elements - will be set up after DOM loads
@@ -478,7 +478,7 @@ function updateProfilePictureDisplay(user) {
 
     if (dashboardProfilePic && defaultAvatar) {
         if (user && user.profilePicture) {
-            dashboardProfilePic.src = `http://localhost:5000/uploads/profiles/${user.profilePicture}`;
+            dashboardProfilePic.src = `http://https://studyzone-backend.onrender.com/uploads/profiles/${user.profilePicture}`;
             dashboardProfilePic.style.display = 'block';
             defaultAvatar.style.display = 'none';
             console.log('Profile picture displayed:', dashboardProfilePic.src);

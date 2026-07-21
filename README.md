@@ -105,7 +105,7 @@ A comprehensive Learning Management System (LMS) built with modern web technolog
 ### Development
 
 - **Frontend**: Open HTML files directly in browser or use a local server
-- **Backend**: Runs on `http://localhost:5000` by default
+- **Backend**: Runs on `http://https://studyzone-backend.onrender.com` by default
 - **Database**: Ensure MongoDB is running and accessible
 
 ## 📁 Project Structure

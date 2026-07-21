@@ -1,5 +1,5 @@
 // API base URL - change this to your backend URL
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://https://studyzone-backend.onrender.com/api';
 
 // Get assignment ID from URL parameters
 const urlParams = new URLSearchParams(window.location.search);
