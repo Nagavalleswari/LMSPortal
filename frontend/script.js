@@ -1,6 +1,6 @@
 // API base URL - automatically switches between local and production
 const API_BASE_URL = window.location.hostname === "localhost"
-  ? "http://https://studyzone-backend.onrender.com/api"
+  ? "http://localhost:5000/api"
   : `${window.location.origin}/api`;
 
 // Course-related DOM elements - will be set up after DOM loads

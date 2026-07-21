@@ -15,35 +15,29 @@ connectDB().catch(err => {
 // Middleware
 const allowedOrigins = [
   'http://localhost:3000',
-  'http://https://studyzone-backend.onrender.com',
   'http://localhost:5173',
-  'https://studyzone-qaio30kzc-parasuramgoud30-1909s-projects.vercel.app'
+  'https://lms-portal-pi-six.vercel.app'
 ];
-
 if (process.env.FRONTEND_URL) {
   allowedOrigins.push(process.env.FRONTEND_URL);
 }
 
 app.use(cors({
-  origin: function (origin, callback) {
+  origin: (origin, callback) => {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) !== -1) return callback(null, true);
+
+    if (
+      origin === 'http://localhost:3000' ||
+      origin === 'http://localhost:5173' ||
+      origin.endsWith('.vercel.app')
+    ) {
+      return callback(null, true);
+    }
+
     console.log('CORS blocked origin:', origin);
     callback(new Error('Not allowed by CORS'));
   },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'X-Requested-With',
-    'Accept',
-    'Origin',
-    'Access-Control-Request-Method',
-    'Access-Control-Request-Headers'
-  ],
-  exposedHeaders: ['Access-Control-Allow-Origin'],
-  optionsSuccessStatus: 200
+  credentials: true
 }));
 
 app.use(express.json());
